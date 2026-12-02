@@ -7,7 +7,7 @@
 
 /* ---------- CONFIG ---------- */
 const CONFIG = {
-  API_URL: "http://127.0.0.1:2200/predict",
+  API_URL: "https://mental-health-score-prediction-uzie.onrender.com",
   TIMEOUT_MS: 15000,
   // The backend does not document a scale. This assumes a 1–10 scale where
   // a higher score means better mental health. Change here if yours differs.
