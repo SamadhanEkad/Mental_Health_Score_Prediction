@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mental Health Score Prediction</title>
+  <meta name="description" content="Estimate a student mental health score from lifestyle and social media habits using a trained machine learning model.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+
+  <header class="bar">
+    <div class="brand">
+      <svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M7 18c3-1 4-8 7-8s3 12 6 12 3-6 5-6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>
+      <div><strong>MindScore</strong><span>Mental Health Score Prediction</span></div>
+    </div>
+    <button type="button" class="link-btn" id="infoBtn">How it works · About · Privacy</button>
+  </header>
+
+  <main class="stage">
+
+    <!-- ============ FORM ============ -->
+    <form id="assessmentForm" class="panel form-panel" novalidate>
+
+      <section class="sec">
+        <h2 class="rail"><i style="--c:#2FB5A8"></i>Profile</h2>
+        <div class="row r3">
+          <label class="f">Age
+            <input type="number" id="age" name="age" min="10" max="100" step="1" inputmode="numeric" placeholder="10–100">
+          </label>
+          <label class="f">Gender
+            <select id="gender" name="gender"><option value="">Select</option><option>Male</option><option>Female</option></select>
+          </label>
+          <label class="f">Country
+            <select id="country" name="country"><option value="">Select</option></select>
+          </label>
+        </div>
+      </section>
+
+      <section class="sec">
+        <h2 class="rail"><i style="--c:#5B8DB8"></i>Digital habits</h2>
+        <div class="stack">
+          <div class="row r3">
+            <label class="f">Academic level
+              <select id="academic_level" name="academic_level"><option value="">Select</option><option>High School</option><option>Undergraduate</option><option>Graduate</option></select>
+            </label>
+            <label class="f">Top platform
+              <select id="most_used_platform" name="most_used_platform"><option value="">Select</option></select>
+            </label>
+            <label class="f">Main purpose
+              <select id="purpose_of_use" name="purpose_of_use"><option value="">Select</option><option>Networking</option><option>Education</option><option>Entertainment</option><option>News</option></select>
+            </label>
+          </div>
+          <div class="row r2">
+            <label class="f">Social media per day <output id="usageOut" for="avg_daily_usage_hours">4.0 h</output>
+              <input type="range" id="avg_daily_usage_hours" name="avg_daily_usage_hours" min="0" max="24" step="0.5" value="4">
+            </label>
+            <label class="f">Phone unlocks per day
+              <input type="number" id="daily_unlocks" name="daily_unlocks" min="0" step="1" inputmode="numeric" placeholder="e.g. 60">
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <section class="sec">
+        <h2 class="rail"><i style="--c:#7FD1A8"></i>Lifestyle</h2>
+        <div class="stack">
+          <div class="row r3">
+            <label class="f">Study hrs / day
+              <input type="number" id="study_hours" name="study_hours" min="0" max="24" step="0.5" inputmode="decimal" placeholder="0–24">
+            </label>
+            <label class="f">Activity hrs / day
+              <input type="number" id="physical_activity_hours" name="physical_activity_hours" min="0" max="24" step="0.5" inputmode="decimal" placeholder="0–24">
+            </label>
+            <label class="f">Sleep hrs / night
+              <input type="number" id="sleep_hours_per_night" name="sleep_hours_per_night" min="0" max="24" step="0.5" inputmode="decimal" placeholder="0–24">
+            </label>
+          </div>
+          <div class="f">
+            <span>Perceived stress level</span>
+            <div class="chips" role="radiogroup" aria-label="Stress level" id="stressGroup">
+              <label class="chip"><input type="radio" name="stress_level" value="Low"><span>Low</span></label>
+              <label class="chip"><input type="radio" name="stress_level" value="Medium"><span>Medium</span></label>
+              <label class="chip"><input type="radio" name="stress_level" value="High"><span>High</span></label>
+              <label class="chip"><input type="radio" name="stress_level" value="Very High"><span>Very high</span></label>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="actions">
+        <p class="form-msg" id="formMsg" role="alert"></p>
+        <button type="reset" class="btn btn-ghost" id="resetBtn">Reset</button>
+        <button type="submit" class="btn btn-primary" id="predictBtn">Predict my score</button>
+      </div>
+    </form>
+
+    <!-- ============ RESULT PANEL (idle · loading · result · error) ============ -->
+    <aside class="panel result-panel" id="resultPanel" data-state="idle" data-tone="" aria-live="polite">
+      <div class="gauge-wrap">
+        <svg viewBox="0 0 240 140" class="gauge" role="img" aria-label="Score gauge">
+          <defs><linearGradient id="gg" x1="0" x2="1"><stop offset="0" stop-color="#E4A84F"/><stop offset=".5" stop-color="#5FD0B6"/><stop offset="1" stop-color="#B9F0D2"/></linearGradient></defs>
+          <path d="M20 120a100 100 0 0 1 200 0" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="14" stroke-linecap="round"/>
+          <path id="gaugeArc" d="M20 120a100 100 0 0 1 200 0" fill="none" stroke="url(#gg)" stroke-width="14" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/>
+          <text x="20" y="138" class="tick" text-anchor="middle" id="tickMin">1</text>
+          <text x="220" y="138" class="tick" text-anchor="middle" id="tickMax">10</text>
+        </svg>
+        <div class="gauge-value"><b id="scoreEmoji" aria-hidden="true"></b><span id="scoreValue">–</span><small id="scoreScale"></small></div>
+      </div>
+
+      <div class="state state-idle">
+        <h2>Your score appears here</h2>
+        <p>Fill in the form and press Predict my score.</p>
+      </div>
+      <div class="state state-loading">
+        <div class="spinner" aria-hidden="true"></div>
+        <h2>Running the model…</h2>
+      </div>
+      <div class="state state-result">
+        <h2 id="scoreBand">–</h2>
+        <p id="scoreMessage"></p>
+        <div class="tips"><p class="tips-title">Suggestions for you</p><ul id="scoreTips"></ul></div>
+        <p class="fine">An estimate from a survey-based model, not a diagnosis.</p>
+        <button type="button" class="btn btn-light" id="againBtn">New assessment</button>
+      </div>
+      <div class="state state-error">
+        <h2>Prediction failed</h2>
+        <p id="errorText"></p>
+        <button type="button" class="btn btn-light" id="retryBtn">Dismiss</button>
+      </div>
+
+    </aside>
+  </main>
+</div>
+
+<dialog id="infoDialog">
+  <button type="button" class="close" id="closeInfo" aria-label="Close">×</button>
+  <h2>How it works</h2>
+  <p>You answer twelve questions. The page sends them to a FastAPI server, where a Random Forest model trained on student survey data returns a predicted score. The gauge shows that exact value.</p>
+  <h2>About the project</h2>
+  <p>Inputs: age, gender, country, academic level, most used platform, purpose of use, daily usage hours, phone unlocks, study hours, physical activity, sleep and stress level.</p>
+  <h2>Privacy</h2>
+  <ul>
+    <li>Answers go only to the prediction server you run yourself.</li>
+    <li>Nothing is saved in cookies, local storage or a database.</li>
+    <li>No name, email or other identifying detail is asked for.</li>
+  </ul>
+  <p class="fine">Educational project. Not a medical device. If you are in crisis, contact your local emergency number or a crisis helpline.</p>
+</dialog>
+
+<script src="script.js"></script>
+</body>
+</html>

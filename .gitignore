@@ -1,0 +1,5 @@
+*.csv
+*.xlsx
+Student Social Media*
+__pycache__/
+.venv/
